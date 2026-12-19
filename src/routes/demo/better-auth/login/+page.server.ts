@@ -1,8 +1,11 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions } from './$types';
 import type { PageServerLoad } from './$types';
-import { auth } from '$lib/server/auth';
+import { auth } from '#lib/server/auth.ts';
 import { APIError } from 'better-auth/api';
+
+const parseEntry = (input: FormDataEntryValue | null): string =>
+	input instanceof File ? input.name : (input ?? '');
 
 export const load: PageServerLoad = (event) => {
 	if (event.locals.user) {
@@ -14,8 +17,8 @@ export const load: PageServerLoad = (event) => {
 export const actions: Actions = {
 	signInEmail: async (event) => {
 		const formData = await event.request.formData();
-		const email = formData.get('email')?.toString() ?? '';
-		const password = formData.get('password')?.toString() ?? '';
+		const email = parseEntry(formData.get('email'));
+		const password = parseEntry(formData.get('password'));
 
 		try {
 			await auth.api.signInEmail({
@@ -36,9 +39,9 @@ export const actions: Actions = {
 	},
 	signUpEmail: async (event) => {
 		const formData = await event.request.formData();
-		const email = formData.get('email')?.toString() ?? '';
-		const password = formData.get('password')?.toString() ?? '';
-		const name = formData.get('name')?.toString() ?? '';
+		const email = parseEntry(formData.get('email'));
+		const password = parseEntry(formData.get('password'));
+		const name = parseEntry(formData.get('name'));
 
 		try {
 			await auth.api.signUpEmail({
@@ -60,19 +63,20 @@ export const actions: Actions = {
 	},
 	signInSocial: async (event) => {
 		const formData = await event.request.formData();
-		const provider = formData.get('provider')?.toString() ?? 'github';
-		const callbackURL = formData.get('callbackURL')?.toString() ?? '/demo/better-auth';
+		const provider = parseEntry(formData.get('provider')) || 'github';
+		const callbackURL = parseEntry(formData.get('callbackURL')) || '/demo/better-auth';
 
 		const result = await auth.api.signInSocial({
 			body: {
-				provider: provider as "github",
+				provider,
 				callbackURL
 			}
 		});
 
 		if (result.url) {
-			return redirect(302, result.url);
+			// SvelteKit 3 só redireciona para fora com permissão explícita da origem
+			return redirect(302, result.url, { external: ['https://github.com'] });
 		}
 		return fail(400, { message: 'Social sign-in failed' });
-	},
+	}
 };
