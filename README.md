@@ -34,6 +34,9 @@ Atualizado com `sv migrate sveltekit-3` (sv 1.11.0) e conferido contra um projet
 - O adapter-node ignora o `ORIGIN`; ele continua sendo o `baseURL` do Better Auth. Atrás de
   um proxy que não repassa o host, configure `paths.origin` no `sveltekit({...})` do
   `vite.config.ts`.
+- Sem kit visual pronto: o shadcn-svelte (com o tema neutro, `cn()`, Phosphor e JetBrains Mono)
+  saiu em dez/2026. Cada jogo define a própria direção visual e os próprios componentes sobre
+  os tokens dele; kit só com pedido explícito.
 - Redirect para fora do app exige `{ external: [...] }` (ex.: o login com GitHub).
 - Override restrito no `pnpm-workspace.yaml`: `postcss-selector-parser` 6.1.6 para a
   `@tailwindcss/typography`. Remover quando ela aceitar >= 6.1.5.
